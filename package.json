@@ -63,8 +63,7 @@
     "testcontainers": "12.2.1",
     "time-span": "5.1.0",
     "vitest": "5.1.0",
-    "vitest-fetch-mock": "0.4.5",
-    "vitest-mongodb": "1.0.3"
+    "vitest-fetch-mock": "0.4.5"
   },
   "overrides": {
     "joi": "18.3.2",
