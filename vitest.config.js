@@ -18,7 +18,7 @@ export default defineConfig({
         'test/integration/hooks/**'
       ]
     },
-    setupFiles: ['.vite/mongo-memory-server.js', '.vite/setup-files.js'],
+    setupFiles: ['.vite/setup-files.js'],
     globalSetup: [
       `${hooksPath}globalSetup.js`,
       `${hooksPath}globalTeardown.js`
