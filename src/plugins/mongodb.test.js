@@ -6,7 +6,7 @@ describe('#mongoDb', () => {
 
   describe('Set up', () => {
     beforeAll(async () => {
-      // Dynamic import needed due to config being updated by vitest-mongodb
+      // Dynamic import needed due to config being updated by the globalSetup MONGO_URI
       const { createServer } = await import('#/server.js')
 
       server = await createServer()
@@ -30,7 +30,7 @@ describe('#mongoDb', () => {
 
   describe('Shut down', () => {
     beforeAll(async () => {
-      // Dynamic import needed due to config being updated by vitest-mongodb
+      // Dynamic import needed due to config being updated by the globalSetup MONGO_URI
       const { createServer } = await import('#/server.js')
 
       server = await createServer()

@@ -18,8 +18,8 @@
     "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
     "lint:fix": "npm run lint -- --fix",
     "security-audit": "npm audit --audit-level=critical",
-    "server:debug": "node --watch --inspect-brk=0.0.0.0 --env-file-if-exists=.env ./src",
-    "server:watch": "node --watch --inspect=0.0.0.0 --env-file-if-exists=.env ./src",
+    "server:debug": "node --watch --inspect-brk --env-file-if-exists=.env ./src",
+    "server:watch": "node --watch --inspect --env-file-if-exists=.env ./src",
     "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
     "start": "NODE_ENV=production node . --env-file-if-exists=.env",
     "test": "TZ=UTC vitest run --coverage",
@@ -63,8 +63,7 @@
     "testcontainers": "12.2.1",
     "time-span": "5.1.0",
     "vitest": "5.1.0",
-    "vitest-fetch-mock": "0.4.5",
-    "vitest-mongodb": "1.0.3"
+    "vitest-fetch-mock": "0.4.5"
   },
   "overrides": {
     "joi": "18.3.2",
