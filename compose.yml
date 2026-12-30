@@ -52,6 +52,7 @@ services:
       PORT: 3001
       NODE_ENV: development
       MONGO_URI: mongodb://mongodb:27017/
+      SEED_DB: ${SEED_DB:-false}
     networks:
       - grants-scoring-net
     volumes:

@@ -192,6 +192,15 @@ A local environment with:
 docker compose up --build -d
 ```
 
+To seed the local MongoDB with the hexagon data (see [Data Load](#data-load)), pass `SEED_DB` through when starting the stack.
+It defaults to `false`:
+
+```bash
+SEED_DB=true docker compose up --build -d
+```
+
+Unset it for later runs, otherwise the data is re-imported on every start of the service.
+
 Mock AWS resources can be created when Floci starts up by editing the scripts in `./compose/floci/start.d/`.
 MongoDB records can also be created when Mongo starts by editing the scripts in `./compose/mongo/`.
 
