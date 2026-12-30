@@ -42,6 +42,9 @@ export const serviceAuth = {
       if (!issuer) {
         throw new Error('Missing serviceAuth.issuer')
       }
+      if (parseAllowedServices().length === 0) {
+        throw new Error('Missing serviceAuth.allowedServices')
+      }
 
       server.auth.strategy('service', 'jwt', {
         keys: {
@@ -97,13 +100,12 @@ const addServiceAccessPreHandler = (server) => {
   })
 }
 
-const serviceNotAllowed = (serviceName) => {
-  const allowedServices = config
+const parseAllowedServices = () =>
+  config
     .get('serviceAuth.allowedServices')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
 
-  // service allowed if allowedServices is empty
-  return allowedServices.length > 0 && !allowedServices.includes(serviceName)
-}
+const serviceNotAllowed = (serviceName) =>
+  !parseAllowedServices().includes(serviceName)

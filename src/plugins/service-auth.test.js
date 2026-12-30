@@ -15,7 +15,7 @@ vi.mock('../common/helpers/logging/logger.js', () => {
 
 describe('serviceAuth plugin', () => {
   const defaultConfigValues = {
-    'serviceAuth.allowedServices': '',
+    'serviceAuth.allowedServices': 'test',
     'serviceAuth.jwksUri': 'http://jwks',
     'serviceAuth.audience': 'test-audience',
     'serviceAuth.issuer': 'test-issuer',
@@ -58,6 +58,22 @@ describe('serviceAuth plugin', () => {
         'Missing serviceAuth.audience'
       )
     })
+
+    it.each(['', ' , '])(
+      'should throw an error if serviceAuth.allowedServices is %j',
+      async (value) => {
+        config.get.mockImplementation((key) => {
+          if (key === 'serviceAuth.allowedServices') {
+            return value
+          }
+          return defaultConfigValues[key] ?? null
+        })
+        const server = Hapi.server()
+        await expect(server.register([Jwt, serviceAuth])).rejects.toThrow(
+          'Missing serviceAuth.allowedServices'
+        )
+      }
+    )
 
     it('should throw an error if serviceAuth.issuer is missing', async () => {
       config.get.mockImplementation((key) => {
