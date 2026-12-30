@@ -150,7 +150,7 @@ export const config = convict({
       env: 'SERVICE_AUTH_AUDIENCE'
     },
     allowedServices: {
-      doc: 'Comma-separated list of service names permitted to call this API (e.g. grants-ui,grants-ui-backend). Leave empty to allow any valid JWT.',
+      doc: 'Comma-separated list of service names permitted to call this API (e.g. grants-ui,grants-ui-backend). Required in every environment except local.',
       format: String,
       default: '',
       env: 'SERVICE_AUTH_ALLOWED_SERVICES'
