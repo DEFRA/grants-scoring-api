@@ -31,6 +31,10 @@ vi.mock('mongodb', () => {
   }
 })
 
+vi.mock('#/common/helpers/insert-hexagons.js', () => ({
+  insertDataIntoHexagonsCollection: vi.fn()
+}))
+
 describe('#startServer', () => {
   let createServerSpy
   let hapiServerSpy
@@ -53,10 +57,45 @@ describe('#startServer', () => {
 
   describe('When server starts', () => {
     test('Should start up server as expected', async () => {
-      await startServerImport.startServer()
+      const server = await startServerImport.startServer()
+      await server.stop()
 
       expect(createServerSpy).toHaveBeenCalled()
       expect(hapiServerSpy).toHaveBeenCalled()
+    })
+  })
+
+  describe('Hexagon import on start', () => {
+    let configImport
+    let insertImport
+
+    beforeAll(async () => {
+      configImport = await import('#/config.js')
+      insertImport = await import('#/common/helpers/insert-hexagons.js')
+    })
+
+    afterEach(() => {
+      configImport.config.set('seedDb', false)
+    })
+
+    test('Should not import hexagons by default', async () => {
+      const server = await startServerImport.startServer()
+      await server.stop()
+
+      expect(
+        insertImport.insertDataIntoHexagonsCollection
+      ).not.toHaveBeenCalled()
+    })
+
+    test('Should import hexagons when SEED_DB is enabled', async () => {
+      configImport.config.set('seedDb', true)
+
+      const server = await startServerImport.startServer()
+      await server.stop()
+
+      expect(
+        insertImport.insertDataIntoHexagonsCollection
+      ).toHaveBeenCalledWith(server)
     })
   })
 

@@ -138,9 +138,18 @@ This data is non-sensitive and is publicly available and will be published as pa
 
 ### Data Load
 
-The data is loaded from JSON files, which must be named `*.json` and placed in the `data` directory.
-There are over 15 million hexagon entries, and these are loaded into the database on startup in batches, packaged across
-several versions of the application, to avoid over inflating the repository, and to allow data to be loaded in chunks into MongoDB.
+The hexagon data is stored in `src/common/helpers/data` as gzipped JSON files (`*.json.gz`, plain `*.json` is also accepted),
+about 15 million entries across 32 files.
+
+The import is off by default. Set `SEED_DB=true` to import the files into the `hexagons` collection on startup:
+
+```bash
+SEED_DB=true npm run dev
+```
+
+The import runs in the background after the server starts, is guarded by a database lock so only one instance runs it,
+and inserts in batches. It is safe to run repeatedly, but hexagons that already exist are skipped, not updated: to change
+existing scores, update or clear the collection first.
 
 ## Development helpers
 
