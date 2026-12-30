@@ -147,9 +147,11 @@ The import is off by default. Set `SEED_DB=true` to import the files into the `h
 SEED_DB=true npm run dev
 ```
 
-The import runs in the background after the server starts, is guarded by a database lock so only one instance runs it,
-and inserts in batches. It is safe to run repeatedly, but hexagons that already exist are skipped, not updated: to change
-existing scores, update or clear the collection first.
+The import runs in the background after the server starts and is guarded by a database lock, so only one instance runs it.
+It **replaces** the existing hexagons: the data is loaded into a `hexagons_import` staging collection and swapped in
+over `hexagons` once every file has loaded, so the previous data is dropped but requests keep being scored against it
+until the new data is complete. If a file is missing or invalid, or an insert fails, nothing is swapped and the existing
+hexagons are left as they were.
 
 ## Development helpers
 
