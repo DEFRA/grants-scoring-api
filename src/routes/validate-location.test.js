@@ -74,22 +74,9 @@ describe('Validate Location Route', () => {
     expect(mockMetrics.counter).toHaveBeenCalledWith('validation.success')
   })
 
-  it('should report location found when the hexagon exists with a score of 0', async () => {
-    waterManagementHelper.pointToHexagon.mockReturnValue({ q: 1, r: 2 })
-    waterManagementHelper.getHexagonScoreFromDatastore.mockResolvedValue(0)
-
-    const res = await server.inject({
-      method: 'GET',
-      url: '/validate/location?easting=380712&northing=396269'
-    })
-
-    expect(res.result).toEqual({ message: 'success', locationFound: true })
-    expect(mockMetrics.counter).toHaveBeenCalledWith('validation.success')
-  })
-
   it('should return 200 if location does not exist in database', async () => {
     waterManagementHelper.pointToHexagon.mockReturnValue({ q: 3, r: 4 })
-    waterManagementHelper.getHexagonScoreFromDatastore.mockResolvedValue(null)
+    waterManagementHelper.getHexagonScoreFromDatastore.mockResolvedValue(0)
 
     const res = await server.inject({
       method: 'GET',

@@ -176,7 +176,7 @@ export const calculateScarcityScore = async (logger, db, easting, northing) => {
   const { q, r } = pointToHexagon(logger, easting, northing)
 
   const score = await getHexagonScoreFromDatastore(db, q, r)
-  if (score === null) {
+  if (!score) {
     logger.info(
       `Score not found for location q: ${q} and r: ${r}, derived from easting: ${easting} and northing: ${northing}`
     )
@@ -275,9 +275,17 @@ export const pointToHexagon = (logger, easting, northing) => {
 }
 
 /**
- * @returns {Promise<number|null>} the hexagon's score, or null if no hexagon exists at q, r
+ * Look up the scarcity score of a hexagon.
+ * <br/>
+ * A hexagon that does not exist (a location outside the supported area) has a score of 0. Every
+ * stored hexagon has a score of 2 or more, so 0 can only mean "no hexagon".
+ *
+ * @param db
+ * @param {number} q
+ * @param {number} r
+ * @returns {Promise<number>} - the hexagon's score, or 0 if there is no hexagon at q, r
  */
 export const getHexagonScoreFromDatastore = async (db, q, r) => {
   const hex = await db.collection('hexagons').findOne({ q, r })
-  return hex?.score ?? null
+  return hex?.score ?? 0
 }

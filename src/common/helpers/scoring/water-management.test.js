@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   calculateScore,
   calculateScarcityScore,
+  getHexagonScoreFromDatastore,
   pointToHexagon,
   calculateSectorScore,
   calculateCollaborationScore,
@@ -291,6 +292,25 @@ describe('water-management helper', () => {
     })
   })
 
+  describe('getHexagonScoreFromDatastore', () => {
+    const mockDb = (doc) => ({
+      collection: vi.fn().mockReturnThis(),
+      findOne: vi.fn().mockResolvedValue(doc)
+    })
+
+    it('should return the score of an existing hexagon', async () => {
+      const db = mockDb({ q: 1, r: 2, score: 7 })
+
+      expect(await getHexagonScoreFromDatastore(db, 1, 2)).toBe(7)
+      expect(db.collection).toHaveBeenCalledWith('hexagons')
+      expect(db.findOne).toHaveBeenCalledWith({ q: 1, r: 2 })
+    })
+
+    it('should return 0 when there is no hexagon', async () => {
+      expect(await getHexagonScoreFromDatastore(mockDb(null), 1, 2)).toBe(0)
+    })
+  })
+
   describe('calculateScarcityScore', () => {
     const logger = { info: vi.fn(), debug: vi.fn() }
 
@@ -316,15 +336,6 @@ describe('water-management helper', () => {
         const score = await calculateScarcityScore(logger, db, 0, 0)
         expect(score).toBe(expected)
       }
-    })
-
-    it('should return zero without logging when the hexagon has a score of 0', async () => {
-      const db = mockDb(0)
-      const infoLogger = { info: vi.fn(), debug: vi.fn() }
-
-      const score = await calculateScarcityScore(infoLogger, db, 0, 0)
-      expect(score).toBe(0)
-      expect(infoLogger.info).not.toHaveBeenCalled()
     })
 
     it('should return zero if hexagon is not found', async () => {
