@@ -32,7 +32,7 @@ vi.mock('mongodb', () => {
 })
 
 vi.mock('#/common/helpers/insert-hexagons.js', () => ({
-  insertDataIntoHexagonsCollection: vi.fn()
+  insertDataIntoHexagonsCollection: vi.fn().mockResolvedValue()
 }))
 
 describe('#startServer', () => {
@@ -85,6 +85,21 @@ describe('#startServer', () => {
       expect(
         insertImport.insertDataIntoHexagonsCollection
       ).not.toHaveBeenCalled()
+    })
+
+    test('Should log, not crash, when the import fails', async () => {
+      configImport.config.set('seedDb', true)
+      const error = new Error('lock failed')
+      insertImport.insertDataIntoHexagonsCollection.mockImplementationOnce(
+        () => new Promise((_resolve, reject) => setTimeout(reject, 10, error))
+      )
+
+      const server = await startServerImport.startServer()
+      const logSpy = vi.spyOn(server.logger, 'error')
+      await vi.waitFor(() =>
+        expect(logSpy).toHaveBeenCalledWith(error, 'Hexagon import failed')
+      )
+      await server.stop()
     })
 
     test('Should import hexagons when SEED_DB is enabled', async () => {

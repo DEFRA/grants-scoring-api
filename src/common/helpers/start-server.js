@@ -8,8 +8,10 @@ export async function startServer() {
   await server.start()
 
   if (config.get('seedDb')) {
-    // Deliberately not awaited: importing is slow and must not delay startup
-    insertDataIntoHexagonsCollection(server)
+    // Not awaited: importing is slow and must not delay startup. Failures are logged.
+    insertDataIntoHexagonsCollection(server).catch((error) => {
+      server.logger.error(error, 'Hexagon import failed')
+    })
   }
 
   server.logger.info('Server started successfully')
