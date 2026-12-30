@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   calculateScore,
   calculateScarcityScore,
+  getHexagonScoreFromDatastore,
   pointToHexagon,
   calculateSectorScore,
   calculateCollaborationScore,
@@ -288,6 +289,25 @@ describe('water-management helper', () => {
 
     it('should return 5 when planning is NNDM and abstraction is not needed (NNDM, NN)', () => {
       expect(calculatePlanningAbstractionScore('NNDM', 'NN')).toBe(5)
+    })
+  })
+
+  describe('getHexagonScoreFromDatastore', () => {
+    const mockDb = (doc) => ({
+      collection: vi.fn().mockReturnThis(),
+      findOne: vi.fn().mockResolvedValue(doc)
+    })
+
+    it('should return the score of an existing hexagon', async () => {
+      const db = mockDb({ q: 1, r: 2, score: 7 })
+
+      expect(await getHexagonScoreFromDatastore(db, 1, 2)).toBe(7)
+      expect(db.collection).toHaveBeenCalledWith('hexagons')
+      expect(db.findOne).toHaveBeenCalledWith({ q: 1, r: 2 })
+    })
+
+    it('should return 0 when there is no hexagon', async () => {
+      expect(await getHexagonScoreFromDatastore(mockDb(null), 1, 2)).toBe(0)
     })
   })
 
