@@ -19,7 +19,7 @@ export const validateLocation = {
     const { q, r } = pointToHexagon(request.server.logger, easting, northing)
 
     const score = await getHexagonScoreFromDatastore(request.server.db, q, r)
-    if (!score) {
+    if (score === null) {
       await request.metrics.counter(`validation.fail.unsupported_location`)
       return h
         .response({ message: 'success', locationFound: false })

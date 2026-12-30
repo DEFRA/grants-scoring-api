@@ -318,6 +318,15 @@ describe('water-management helper', () => {
       }
     })
 
+    it('should return zero without logging when the hexagon has a score of 0', async () => {
+      const db = mockDb(0)
+      const infoLogger = { info: vi.fn(), debug: vi.fn() }
+
+      const score = await calculateScarcityScore(infoLogger, db, 0, 0)
+      expect(score).toBe(0)
+      expect(infoLogger.info).not.toHaveBeenCalled()
+    })
+
     it('should return zero if hexagon is not found', async () => {
       const db = mockDb(undefined)
 

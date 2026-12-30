@@ -176,7 +176,7 @@ export const calculateScarcityScore = async (logger, db, easting, northing) => {
   const { q, r } = pointToHexagon(logger, easting, northing)
 
   const score = await getHexagonScoreFromDatastore(db, q, r)
-  if (!score) {
+  if (score === null) {
     logger.info(
       `Score not found for location q: ${q} and r: ${r}, derived from easting: ${easting} and northing: ${northing}`
     )
@@ -274,7 +274,10 @@ export const pointToHexagon = (logger, easting, northing) => {
   }
 }
 
+/**
+ * @returns {Promise<number|null>} the hexagon's score, or null if no hexagon exists at q, r
+ */
 export const getHexagonScoreFromDatastore = async (db, q, r) => {
   const hex = await db.collection('hexagons').findOne({ q, r })
-  return hex?.score ?? 0
+  return hex?.score ?? null
 }
