@@ -129,18 +129,40 @@ The location data is stored in the attached MongoDB database as a collection nam
 These are of the form
 
 ```
-  { q: 123, r 456: score: 5 }
+  { q: 123, r: 456, score: 5 }
 ```
 
-Where q and r represent the midpoint of a hexagon, and the score is the associated water scarcity value for that hexagon.
+Where q and r represent the midpoint of a hexagon, and the score is the associated water scarcity value for that hexagon (currently 2 to 9).
 Incoming easting and northing values are converted to hexagon coordinates, to snap to the centre of the nearest hexagon.
 This data is non-sensitive and is publicly available and will be published as part of the user guidance as a magic map.
 
 ### Data Load
 
-The data is loaded from JSON files, which must be named `*.json` and placed in the `data` directory.
-There are over 15 million hexagon entries, and these are loaded into the database on startup in batches, packaged across
-several versions of the application, to avoid over inflating the repository, and to allow data to be loaded in chunks into MongoDB.
+The hexagon data is stored in `src/common/helpers/data` as gzipped JSON files (`*.json.gz`; plain `*.json` is also accepted),
+about 15 million entries across 32 files.
+
+The import is off by default. Set `SEED_DB=true` to run it on startup, for example against the Mongo started by
+`docker compose up` (exposed on port 27087):
+
+```bash
+SEED_DB=true MONGO_URI=mongodb://127.0.0.1:27087/ npm run dev
+```
+
+How it works:
+
+- It runs in the background after the server starts, so the API is available straight away. A full import takes about a minute.
+- A database lock ensures only one instance runs it at a time.
+- It **replaces** the existing hexagons. The data is loaded into a `hexagons_import` staging collection and swapped in over
+  `hexagons` once every file has loaded. The previous data is dropped, but requests keep being scored against it until the
+  new data is complete.
+- If a data file is missing or invalid, or an insert fails, nothing is swapped and the existing hexagons are left as they were.
+  If there are no data files at all, nothing is touched.
+
+Things to be aware of:
+
+- Only set `SEED_DB` for a deliberate seeding run, then unset it. While it is set, every start re-imports all 15 million entries.
+- Storage briefly holds both the old and new collections during the swap.
+- To change the data, replace the files in `src/common/helpers/data` and run the import again.
 
 ## Development helpers
 
@@ -169,6 +191,15 @@ A local environment with:
 ```bash
 docker compose up --build -d
 ```
+
+To seed the local MongoDB with the hexagon data (see [Data Load](#data-load)), pass `SEED_DB` through when starting the stack.
+It defaults to `false`:
+
+```bash
+SEED_DB=true docker compose up --build -d
+```
+
+Unset it for later runs, otherwise the data is re-imported on every start of the service.
 
 Mock AWS resources can be created when Floci starts up by editing the scripts in `./compose/floci/start.d/`.
 MongoDB records can also be created when Mongo starts by editing the scripts in `./compose/mongo/`.

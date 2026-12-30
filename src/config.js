@@ -128,6 +128,12 @@ export const config = convict({
       env: 'TRACING_HEADER'
     }
   },
+  seedDb: {
+    doc: 'Import the hexagon data files into the hexagons collection on startup. Existing hexagons are left untouched.',
+    format: Boolean,
+    default: false,
+    env: 'SEED_DB'
+  },
   serviceAuth: {
     jwksUri: {
       doc: 'JWKS endpoint URI for verifying service JWT tokens (CDP_JWT_JWKS_URI)',
