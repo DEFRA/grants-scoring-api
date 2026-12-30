@@ -129,29 +129,40 @@ The location data is stored in the attached MongoDB database as a collection nam
 These are of the form
 
 ```
-  { q: 123, r 456: score: 5 }
+  { q: 123, r: 456, score: 5 }
 ```
 
-Where q and r represent the midpoint of a hexagon, and the score is the associated water scarcity value for that hexagon.
+Where q and r represent the midpoint of a hexagon, and the score is the associated water scarcity value for that hexagon (currently 2 to 9).
 Incoming easting and northing values are converted to hexagon coordinates, to snap to the centre of the nearest hexagon.
 This data is non-sensitive and is publicly available and will be published as part of the user guidance as a magic map.
 
 ### Data Load
 
-The hexagon data is stored in `src/common/helpers/data` as gzipped JSON files (`*.json.gz`, plain `*.json` is also accepted),
+The hexagon data is stored in `src/common/helpers/data` as gzipped JSON files (`*.json.gz`; plain `*.json` is also accepted),
 about 15 million entries across 32 files.
 
-The import is off by default. Set `SEED_DB=true` to import the files into the `hexagons` collection on startup:
+The import is off by default. Set `SEED_DB=true` to run it on startup, for example against the Mongo started by
+`docker compose up` (exposed on port 27087):
 
 ```bash
-SEED_DB=true npm run dev
+SEED_DB=true MONGO_URI=mongodb://127.0.0.1:27087/ npm run dev
 ```
 
-The import runs in the background after the server starts and is guarded by a database lock, so only one instance runs it.
-It **replaces** the existing hexagons: the data is loaded into a `hexagons_import` staging collection and swapped in
-over `hexagons` once every file has loaded, so the previous data is dropped but requests keep being scored against it
-until the new data is complete. If a file is missing or invalid, or an insert fails, nothing is swapped and the existing
-hexagons are left as they were.
+How it works:
+
+- It runs in the background after the server starts, so the API is available straight away. A full import takes about a minute.
+- A database lock ensures only one instance runs it at a time.
+- It **replaces** the existing hexagons. The data is loaded into a `hexagons_import` staging collection and swapped in over
+  `hexagons` once every file has loaded. The previous data is dropped, but requests keep being scored against it until the
+  new data is complete.
+- If a data file is missing or invalid, or an insert fails, nothing is swapped and the existing hexagons are left as they were.
+  If there are no data files at all, nothing is touched.
+
+Things to be aware of:
+
+- Only set `SEED_DB` for a deliberate seeding run, then unset it. While it is set, every start re-imports all 15 million entries.
+- Storage briefly holds both the old and new collections during the swap.
+- To change the data, replace the files in `src/common/helpers/data` and run the import again.
 
 ## Development helpers
 
