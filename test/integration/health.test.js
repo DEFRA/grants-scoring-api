@@ -18,6 +18,16 @@ describe('#healthController', () => {
     expect(result).toEqual({ message: 'success' })
     expect(statusCode).toBe(StatusCodes.OK)
   })
+
+  test('Should report ready when the database is reachable', async () => {
+    const { result, statusCode } = await server.inject({
+      method: 'GET',
+      url: '/ready'
+    })
+
+    expect(result).toEqual({ message: 'success' })
+    expect(statusCode).toBe(StatusCodes.OK)
+  })
 })
 
 /**
